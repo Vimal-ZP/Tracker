@@ -9,6 +9,9 @@ const appSettingsSchema = new Schema(
     azdoOrganizationUrl: { type: String, default: '' },
     azdoProjects: { type: [String], default: [] },
     azdoAuthMode: { type: String, enum: ['pat', 'entra'], default: 'pat' },
+    appraisalPointMin: { type: Number, default: 0.1 },
+    appraisalPointMax: { type: Number, default: 10 },
+    appraisalQuarterMode: { type: String, enum: ['calendar'], default: 'calendar' },
   },
   { timestamps: true },
 );

@@ -30,6 +30,9 @@ export const settingsPatchSchema = z.object({
   azdoOrganizationUrl: z.string().url().or(z.literal('')).optional(),
   azdoProjects: z.array(z.string()).optional(),
   azdoAuthMode: z.enum(['pat', 'entra']).optional(),
+  appraisalPointMin: z.number().positive().max(1000).optional(),
+  appraisalPointMax: z.number().positive().max(1000).optional(),
+  appraisalQuarterMode: z.enum(['calendar']).optional(),
 });
 
 export const reportQuerySchema = z.object({

@@ -22,6 +22,7 @@ import DashboardIcon from '@mui/icons-material/SpaceDashboard';
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import GroupsIcon from '@mui/icons-material/Groups';
 import AssessmentIcon from '@mui/icons-material/Assessment';
+import StarsIcon from '@mui/icons-material/Stars';
 import PeopleIcon from '@mui/icons-material/People';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { useAuth } from '../features/auth/AuthContext';
@@ -50,6 +51,12 @@ export function AppLayout() {
     { to: '/work-logs/new', label: 'Add Daily Work', icon: <AddTaskIcon />, roles: null },
     { to: '/work-logs', label: 'Team Work Logs', icon: <GroupsIcon />, roles: null },
     { to: '/reports', label: 'Reports', icon: <AssessmentIcon />, roles: null },
+    {
+      to: '/performance',
+      label: 'Points & Appraisal',
+      icon: <StarsIcon />,
+      roles: ['SUPER_ADMIN', 'ADMIN'] as const,
+    },
     {
       to: '/employees',
       label: 'Employees',
@@ -81,7 +88,11 @@ export function AppLayout() {
             key={item.to}
             component={RouterLink}
             to={item.to}
-            selected={location.pathname === item.to}
+            selected={
+              item.to === '/performance'
+                ? location.pathname.startsWith('/performance')
+                : location.pathname === item.to
+            }
             onClick={() => setOpen(false)}
             sx={{ borderRadius: 2, mb: 0.5 }}
           >
@@ -124,7 +135,9 @@ export function AppLayout() {
             </IconButton>
           )}
           <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            {nav.find((n) => n.to === location.pathname)?.label || 'WorkSphere'}
+            {location.pathname.startsWith('/performance')
+              ? 'Points & Appraisal'
+              : nav.find((n) => n.to === location.pathname)?.label || 'WorkSphere'}
           </Typography>
           <Chip
             size="small"

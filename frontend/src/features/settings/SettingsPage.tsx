@@ -14,7 +14,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { apiFetch } from '../../services/api';
-import type { WorkStatus, WorkType } from '../../types/api';
+import type { PointCategory, WorkStatus, WorkType } from '../../types/api';
 
 type Settings = {
   businessTimezone: string;
@@ -23,6 +23,9 @@ type Settings = {
   azdoOrganizationUrl: string;
   azdoProjects: string[];
   azdoAuthMode: 'pat' | 'entra';
+  appraisalPointMin: number;
+  appraisalPointMax: number;
+  appraisalQuarterMode: 'calendar';
   authMode?: string;
 };
 
@@ -53,6 +56,12 @@ export function SettingsPage() {
   });
 
   const [form, setForm] = useState<Settings | null>(null);
+  const categoriesQuery = useQuery({
+    queryKey: ['performance-categories-settings'],
+    queryFn: async () =>
+      (await apiFetch<PointCategory[]>('/performance/categories?includeInactive=true')).data,
+  });
+  const [newCategory, setNewCategory] = useState('');
   const [newType, setNewType] = useState('');
   const [newStatus, setNewStatus] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -67,6 +76,48 @@ export function SettingsPage() {
     onSuccess: async () => {
       setMessage('Settings saved.');
       await qc.invalidateQueries({ queryKey: ['settings'] });
+    },
+  });
+
+  const addCategory = useMutation({
+    mutationFn: async () =>
+      apiFetch('/performance/categories', {
+        method: 'POST',
+        body: JSON.stringify({ name: newCategory, isActive: true }),
+      }),
+    onSuccess: async () => {
+      setNewCategory('');
+      await qc.invalidateQueries({ queryKey: ['performance-categories-settings'] });
+      await qc.invalidateQueries({ queryKey: ['performance-categories'] });
+    },
+  });
+
+  const reorderCategory = async (from: number, to: number) => {
+    const list = [...(categoriesQuery.data || [])];
+    const [item] = list.splice(from, 1);
+    if (!item) return;
+    list.splice(to, 0, item);
+    await Promise.all(
+      list.map((category, index) =>
+        apiFetch(`/performance/categories/${category._id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ displayOrder: index + 1 }),
+        }),
+      ),
+    );
+    await qc.invalidateQueries({ queryKey: ['performance-categories-settings'] });
+    await qc.invalidateQueries({ queryKey: ['performance-categories'] });
+  };
+
+  const toggleCategory = useMutation({
+    mutationFn: async (item: PointCategory) =>
+      apiFetch(`/performance/categories/${item._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !item.isActive }),
+      }),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['performance-categories-settings'] });
+      await qc.invalidateQueries({ queryKey: ['performance-categories'] });
     },
   });
 
@@ -213,8 +264,89 @@ export function SettingsPage() {
               {adoHealth.data.message}
             </Alert>
           )}
+          <Divider />
+          <Typography variant="h6">Performance points</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Calendar quarters are Jan–Mar, Apr–Jun, Jul–Sep, and Oct–Dec. Summaries use the
+            effective date. Daily work logs are not affected.
+          </Typography>
+          <TextField
+            type="number"
+            label="Minimum points"
+            value={form.appraisalPointMin ?? 0.1}
+            onChange={(e) => setForm({ ...form, appraisalPointMin: Number(e.target.value) })}
+            inputProps={{ min: 0.01, step: 0.01 }}
+          />
+          <TextField
+            type="number"
+            label="Maximum points"
+            value={form.appraisalPointMax ?? 10}
+            onChange={(e) => setForm({ ...form, appraisalPointMax: Number(e.target.value) })}
+            inputProps={{ min: 0.01, step: 0.01 }}
+          />
           <Button type="submit" variant="contained" disabled={saveSettings.isPending}>
             Save settings
+          </Button>
+        </Stack>
+      </Paper>
+
+      <Paper sx={{ p: 2.5 }}>
+        <Typography variant="h6" sx={{ mb: 1 }}>
+          Point categories
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+          Deactivating a category hides it from new entries. Historical records keep the name they
+          were saved with.
+        </Typography>
+        <Stack spacing={1} sx={{ mb: 2 }}>
+          {(categoriesQuery.data || []).map((item, index, list) => (
+            <Stack key={item._id} direction="row" spacing={1} alignItems="center">
+              <TextField
+                size="small"
+                defaultValue={item.name}
+                key={`${item._id}-${item.name}`}
+                onBlur={(e) => {
+                  const name = e.target.value.trim();
+                  if (name && name !== item.name) {
+                    void apiFetch(`/performance/categories/${item._id}`, {
+                      method: 'PATCH',
+                      body: JSON.stringify({ name }),
+                    }).then(() => qc.invalidateQueries({ queryKey: ['performance-categories-settings'] }));
+                  }
+                }}
+                sx={{ flex: 1 }}
+              />
+              <Button size="small" disabled={index === 0} onClick={() => void reorderCategory(index, index - 1)}>
+                Up
+              </Button>
+              <Button
+                size="small"
+                disabled={index === list.length - 1}
+                onClick={() => void reorderCategory(index, index + 1)}
+              >
+                Down
+              </Button>
+              <Chip
+                label={item.isActive ? 'Active' : 'Hidden'}
+                color={item.isActive ? 'primary' : 'default'}
+                onClick={() => toggleCategory.mutate(item)}
+              />
+            </Stack>
+          ))}
+        </Stack>
+        <Stack direction="row" spacing={1}>
+          <TextField
+            size="small"
+            label="New category"
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value)}
+          />
+          <Button
+            variant="outlined"
+            disabled={!newCategory.trim() || addCategory.isPending}
+            onClick={() => addCategory.mutate()}
+          >
+            Add
           </Button>
         </Stack>
       </Paper>

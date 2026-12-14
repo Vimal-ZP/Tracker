@@ -3,6 +3,8 @@ import { WorkType } from '../models/WorkType.js';
 import { WorkStatus } from '../models/WorkStatus.js';
 import { getSettings } from '../services/settingsService.js';
 import { User } from '../models/User.js';
+import { ensureCategories } from '../services/performance/performanceService.js';
+import { PointCategory } from '../models/PointCategory.js';
 
 const WORK_TYPES = [
   'Task',
@@ -50,10 +52,15 @@ async function seed() {
     );
   }
 
+  await ensureCategories();
+
   const typeCount = await WorkType.countDocuments();
   const statusCount = await WorkStatus.countDocuments();
   const userCount = await User.countDocuments();
-  console.log(`Seeded work types: ${typeCount}, statuses: ${statusCount}, users: ${userCount}`);
+  const categoryCount = await PointCategory.countDocuments();
+  console.log(
+    `Seeded work types: ${typeCount}, statuses: ${statusCount}, users: ${userCount}, point categories: ${categoryCount}`,
+  );
   await disconnectDatabase();
 }
 

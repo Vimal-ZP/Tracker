@@ -7,6 +7,9 @@ import { TeamWorkLogsPage } from '../features/work-logs/TeamWorkLogsPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
 import { EmployeesPage } from '../features/employees/EmployeesPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { RecordPointsPage } from '../features/performance/RecordPointsPage';
+import { AppraisalPage } from '../features/performance/AppraisalPage';
+import { PointActivityPage } from '../features/performance/PointActivityPage';
 import { useAuth } from '../features/auth/AuthContext';
 import type { Role } from '../types/api';
 
@@ -26,6 +29,30 @@ export function AppRoutes() {
         <Route path="work-logs/new" element={<AddWorkLogPage />} />
         <Route path="work-logs" element={<TeamWorkLogsPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route
+          path="performance"
+          element={
+            <RoleRoute roles={['SUPER_ADMIN', 'ADMIN']}>
+              <RecordPointsPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="performance/activity"
+          element={
+            <RoleRoute roles={['SUPER_ADMIN', 'ADMIN']}>
+              <PointActivityPage />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="performance/:employeeId"
+          element={
+            <RoleRoute roles={['SUPER_ADMIN', 'ADMIN']}>
+              <AppraisalPage />
+            </RoleRoute>
+          }
+        />
         <Route
           path="employees"
           element={

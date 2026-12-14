@@ -56,6 +56,72 @@ export type WorkLog = {
   };
 };
 
+export type PointDirection = 'POSITIVE' | 'NEGATIVE';
+
+export type PointCategory = {
+  _id: string;
+  name: string;
+  isActive: boolean;
+  displayOrder: number;
+};
+
+export type PointEntry = {
+  id: string;
+  publicId: string;
+  employee: { id: string; displayName: string; email: string; role?: Role };
+  direction: PointDirection;
+  points: number;
+  pointsLabel: string;
+  originalPoints: number;
+  originalPointsLabel: string;
+  category: { id: string; name: string };
+  originalCategoryName: string;
+  effectiveDate: string;
+  reason: string;
+  supportingComments: string;
+  recordedBy: { id: string; displayName: string };
+  recordedAt: string;
+  recordedLabel: string;
+  late: boolean;
+  corrected: boolean;
+  reversed: boolean;
+  corrections: Array<{
+    id: string;
+    type: 'adjust' | 'reverse';
+    previousPointsLabel: string;
+    newPointsLabel: string;
+    previousCategoryName: string;
+    newCategoryName: string;
+    reason: string;
+    correctedLabel: string;
+    correctedBy: { id: string; displayName: string };
+  }>;
+};
+
+export type AppraisalSummary = {
+  employee: Employee & { id: string };
+  period: {
+    kind: 'month' | 'quarter';
+    label: string;
+    from: string;
+    to: string;
+    year: number;
+    month?: number;
+    quarter?: number;
+  };
+  positivePoints: number;
+  negativePoints: number;
+  netPoints: number;
+  positiveLabel: string;
+  negativeLabel: string;
+  netLabel: string;
+  positiveCount: number;
+  negativeCount: number;
+  byCategory: Array<{ name: string; points: number; label: string; direction: PointDirection }>;
+  entries: PointEntry[];
+  quarterMode: 'calendar';
+};
+
 export type ApiEnvelope<T> = {
   success: boolean;
   data: T;

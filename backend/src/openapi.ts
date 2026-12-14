@@ -74,6 +74,16 @@ export const openApiDocument = {
     '/integrations/azure-devops/work-items/search': {
       get: { summary: 'Search ADO work items', responses: { '200': { description: 'Results' } } },
     },
+    '/performance/entries': {
+      get: { summary: 'List performance point entries in scope', responses: { '200': { description: 'List' } } },
+      post: { summary: 'Record a performance point entry', responses: { '201': { description: 'Created' } } },
+    },
+    '/performance/summary': {
+      get: { summary: 'Monthly or quarterly appraisal summary', responses: { '200': { description: 'Summary' } } },
+    },
+    '/performance/export': {
+      get: { summary: 'Excel export of an appraisal summary', responses: { '200': { description: 'xlsx' } } },
+    },
     '/settings': {
       get: { summary: 'App settings (Super Admin)', responses: { '200': { description: 'Settings' } } },
       patch: { summary: 'Update settings (Super Admin)', responses: { '200': { description: 'Updated' } } },

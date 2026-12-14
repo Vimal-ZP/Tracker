@@ -25,6 +25,9 @@ export async function updateSettings(
     azdoOrganizationUrl: string;
     azdoProjects: string[];
     azdoAuthMode: 'pat' | 'entra';
+    appraisalPointMin: number;
+    appraisalPointMax: number;
+    appraisalQuarterMode: 'calendar';
   }>,
 ): Promise<AppSettingsDocument> {
   const settings = await AppSettings.findOneAndUpdate(

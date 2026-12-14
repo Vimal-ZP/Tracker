@@ -63,6 +63,30 @@ export async function apiFetch<T>(
   return { data: undefined as T, response: res };
 }
 
+export async function downloadPerformanceExport(query: Record<string, string>) {
+  const token = await tokenProvider();
+  const params = new URLSearchParams(query);
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const role = roleProvider();
+  if (role && (token === 'DEV' || token === 'dev')) headers['X-Dev-Role'] = role;
+
+  const res = await fetch(`${API_BASE}/performance/export?${params}`, { headers });
+  if (!res.ok) {
+    throw new ApiError(res.status, 'EXPORT_FAILED', 'Appraisal export failed.');
+  }
+  const blob = await res.blob();
+  const disposition = res.headers.get('content-disposition') || '';
+  const match = /filename="?([^"]+)"?/.exec(disposition);
+  const filename = match?.[1] || 'worksphere-points.xlsx';
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export async function downloadExport(query: Record<string, string>) {
   const token = await tokenProvider();
   const params = new URLSearchParams(query);
